@@ -124,20 +124,7 @@ class Request:
 
     def prepare(self):
         """Prepare the request"""
-        p = PreparedRequest()
-        p.prepare(
-            method=self.method,
-            url=self.url,
-            headers=self.headers,
-            data=self.data,
-            json=self.json,
-            params=self.params,
-            files=self.files,
-            auth=self.auth,
-            cookies=self.cookies,
-            hooks=self.hooks,
-        )
-        return p
+        pass
 
 
 class PreparedRequest:
@@ -163,21 +150,7 @@ class PreparedRequest:
         hooks=None,
     ):
         """Prepare the request"""
-        self.method = method
-        self.url = url
-        self.headers = headers or {}
-
-        if json is not None:
-            # Use orjson if available (2-3x faster than stdlib json)
-            if HAS_ORJSON:
-                self.body = orjson.dumps(json)  # orjson.dumps returns bytes directly
-            else:
-                self.body = _json.dumps(json).encode("utf-8")
-            self.headers["Content-Type"] = "application/json"
-        elif data is not None:
-            self.body = data if isinstance(data, bytes) else str(data).encode("utf-8")
-        else:
-            self.body = None
+        pass
 
 
 class Response:
@@ -223,142 +196,78 @@ class Response:
 
     def _format_http_version(self, version_enum):
         """Convert HTTP version enum to string"""
-        version_map = {
-            0: "1.0",
-            1: "1.1",
-            2: "2.0",
-            3: "3.0",
-        }
-        return version_map.get(version_enum, "1.1")
+        pass
 
     @property
     def http_version(self):
         """Get HTTP version string (lazy evaluation)"""
-        if self._http_version is None:
-            self._http_version = self._format_http_version(self._http_version_enum)
-        return self._http_version
+        pass
 
     @property
     def content(self):
         """Alias for body (requests compatibility)"""
-        return self.body
+        pass
 
     @property
     def text(self):
         """Decode body as text (lazy evaluation)"""
-        if self._text is None:
-            try:
-                self._text = self.body.decode("utf-8")
-            except (UnicodeDecodeError, AttributeError):
-                self._text = self.body.decode("latin-1", errors="replace") if self.body else ""
-        return self._text
+        pass
 
     def json(self, **kwargs):
         """Decode body as JSON (lazy evaluation with orjson if available)"""
-        if self._json is None:
-            if not self.body:
-                raise ValueError("No JSON content in response")
-
-            if HAS_ORJSON:
-                # orjson.loads is 2-3x faster than json.loads
-                try:
-                    self._json = orjson.loads(self.body)
-                except orjson.JSONDecodeError as e:
-                    raise ValueError(f"Invalid JSON: {e}") from e
-            else:
-                # Fall back to stdlib json
-                try:
-                    self._json = _json.loads(self.text)
-                except _json.JSONDecodeError as e:
-                    raise ValueError(f"Invalid JSON: {e}") from e
-
-        return self._json
+        pass
 
     @property
     def raw(self):
         """Raw response body as file-like object (lazy evaluation)"""
-        if self._raw is None:
-            self._raw = io.BytesIO(self.body) if self.body else io.BytesIO()
-        return self._raw
+        pass
 
     @property
     def ok(self):
         """True if status code is less than 400"""
-        return 200 <= self.status_code < 400
+        pass
 
     @property
     def is_redirect(self):
         """True if status code is a redirect (3xx)"""
-        return self.status_code in (301, 302, 303, 307, 308)
+        pass
 
     @property
     def reason(self):
         """HTTP status reason phrase"""
-        return http_responses.get(self.status_code, "Unknown")
+        pass
 
     @property
     def elapsed(self):
         """Time elapsed for the request as a timedelta"""
-        # Convert microseconds to seconds
-        seconds = self.total_time_us / 1_000_000.0
-        return timedelta(seconds=seconds)
+        pass
 
     @property
     def encoding(self):
         """Get the encoding from Content-Type header or manual override"""
-        if self._encoding:
-            return self._encoding
-
-        # Try to detect from Content-Type header
-        content_type = self.headers.get("content-type", "") or self.headers.get("Content-Type", "")
-        if "charset=" in content_type:
-            return content_type.split("charset=")[-1].split(";")[0].strip()
-        return None
+        pass
 
     @encoding.setter
     def encoding(self, value):
         """Set encoding manually"""
-        self._encoding = value
+        pass
 
     @property
     def apparent_encoding(self):
         """Detect encoding from content (simplified)"""
-        # Simple detection - could be enhanced with chardet
-        return "utf-8"
+        pass
 
     def raise_for_status(self):
         """Raise HTTPError if status code indicates an error"""
-        if 400 <= self.status_code < 600:
-            raise HTTPError(f"{self.status_code} Error: {self.reason}", response=self)
-        return self  # Return self for method chaining
+        pass
 
     def iter_content(self, chunk_size=1, decode_unicode=False):
         """Iterate over response content in chunks"""
-        content = self.body if self.body else b""
-
-        if decode_unicode and isinstance(content, bytes):
-            content = content.decode(self.encoding or "utf-8")
-
-        for i in range(0, len(content), chunk_size):
-            yield content[i : i + chunk_size]
+        pass
 
     def iter_lines(self, chunk_size=512, decode_unicode=False, delimiter=None):
         """Iterate over response lines"""
-        content = self.body if self.body else b""
-
-        if decode_unicode and isinstance(content, bytes):
-            content = content.decode(self.encoding or "utf-8")
-            lines = content.splitlines()
-        elif isinstance(content, bytes):
-            if delimiter is None:
-                delimiter = b"\n"
-            lines = content.split(delimiter)
-        else:
-            lines = content.splitlines()
-
-        for line in lines:
-            if line:  # Skip empty lines
-                yield line
+        pass
 
 
 class Client:
@@ -390,7 +299,7 @@ class Client:
         Returns:
             True on success, False on failure
         """
-        return self._client.load_ca_file(ca_file)
+        pass
 
     def request(self, method, url, **kwargs):
         """Execute an HTTP request"""
@@ -694,20 +603,19 @@ class Session:
 
     def close(self):
         """Explicitly close the session and free resources"""
-        if hasattr(self, "_session") and self._session is not None:
-            self._session = None
+        pass
             # Don't force gc.collect() - let Python handle cleanup naturally
             # Aggressive GC can cause double-free issues with C extensions
 
     @property
     def cookie_jar(self):
         """Get cookie jar from underlying session"""
-        return self._session.cookie_jar
+        pass
 
     @property
     def cookies(self):
         """Get dict-like cookie container (requests compatibility)"""
-        return self._cookies
+        pass
 
     def request(self, method, url, **kwargs):
         """Execute an HTTP request within this session"""

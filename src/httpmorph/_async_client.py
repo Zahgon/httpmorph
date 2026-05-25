@@ -53,77 +53,50 @@ class AsyncResponse:
 
     def _format_http_version(self, version_enum):
         """Convert HTTP version enum to string"""
-        version_map = {
-            0: "1.0",
-            1: "1.1",
-            2: "2.0",
-            3: "3.0",
-        }
-        return version_map.get(version_enum, "1.1")
+        pass
 
     @property
     def http_version(self):
         """Get HTTP version string (lazy evaluation)"""
-        if self._http_version is None:
-            self._http_version = self._format_http_version(self._http_version_enum)
-        return self._http_version
+        pass
 
     @property
     def content(self):
         """Alias for body (requests compatibility)"""
-        return self.body
+        pass
 
     @property
     def text(self):
         """Decode body as text (lazy evaluation)"""
-        if self._text is None:
-            try:
-                self._text = self.body.decode("utf-8")
-            except (UnicodeDecodeError, AttributeError):
-                self._text = self.body.decode("latin-1", errors="replace") if self.body else ""
-        return self._text
+        pass
 
     def json(self, **kwargs):
         """Decode body as JSON (lazy evaluation)"""
-        if self._json is None:
-            import json
-
-            if not self.body:
-                raise ValueError("No JSON content in response")
-            try:
-                self._json = json.loads(self.text)
-            except json.JSONDecodeError as e:
-                raise ValueError(f"Invalid JSON: {e}") from e
-        return self._json
+        pass
 
     @property
     def ok(self):
         """True if status code is less than 400"""
-        return 200 <= self.status_code < 400
+        pass
 
     @property
     def is_redirect(self):
         """True if status code is a redirect (3xx)"""
-        return self.status_code in (301, 302, 303, 307, 308)
+        pass
 
     @property
     def reason(self):
         """HTTP status reason phrase"""
-        return http_responses.get(self.status_code, "Unknown")
+        pass
 
     @property
     def elapsed(self):
         """Time elapsed for the request as a timedelta"""
-        seconds = self.total_time_us / 1_000_000.0
-        return timedelta(seconds=seconds)
+        pass
 
     def raise_for_status(self):
         """Raise HTTPError if status code indicates an error"""
-        if 400 <= self.status_code < 600:
-            from httpmorph._client_c import HTTPError
-
-            raise HTTPError(f"{self.status_code} Error: {self.reason}", response=self)
-        return self
+        pass
 
 
 class AsyncClient:
@@ -294,35 +267,7 @@ class AsyncClient:
 
     async def close(self):
         """Close client and cleanup resources"""
-        if self._manager is not None:
-            # Wait for all active requests to complete before destroying manager
-            # This prevents the manager from being destroyed mid-request
-            max_wait = 10  # seconds
-            wait_start = asyncio.get_running_loop().time()
-            while self._manager.get_active_count() > 0:
-                # Trigger cleanup of completed requests
-                self._manager.cleanup()
-
-                # Check if any requests remain
-                active = self._manager.get_active_count()
-                if active == 0:
-                    break
-
-                elapsed = asyncio.get_running_loop().time() - wait_start
-                if elapsed > max_wait:
-                    print(
-                        f"[AsyncClient] Warning: {active} requests still active after {max_wait}s timeout"
-                    )
-                    break
-                await asyncio.sleep(0.1)  # Give poll loops time to complete
-
-            # Give any remaining poll loops a chance to complete
-            # This ensures all async coroutines have exited before manager destruction
-            await asyncio.sleep(0.2)
-
-            # Manager cleanup is handled by Cython __dealloc__
-            self._manager = None
-        self._loop = None
+        pass
 
 
 # Architecture documentation
